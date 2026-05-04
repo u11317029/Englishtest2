@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 英文口說教練 - 漸層繽紛版</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 動態漸層背景設定 */
+        body {
+            font-family: 'Poppins', 'Noto Sans TC', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            color: #2d3436;
+            background: linear-gradient(-45deg, #ff9a9e, #fecfef, #a1c4fd, #c2e9fb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+        }
+
+        /* 標題設計 */
+        .header { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            background: rgba(255, 255, 255, 0.4);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .header h1 { 
+            margin: 0 0 10px 0; 
+            font-size: 2.2em;
+            background: linear-gradient(to right, #6a11cb 0%, #2575fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+        .header p { color: #4a4a4a; font-size: 15px; margin: 0; font-weight: 500;}
+        
+        /* 控制區塊 */
+        .controls-top {
+            display: flex; gap: 15px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap;
+        }
+        select {
+            padding: 12px 20px; border-radius: 12px; border: 2px solid transparent; 
+            font-size: 16px; font-family: inherit; font-weight: 500;
+            outline: none; background-color: rgba(255, 255, 255, 0.9); cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+        select:focus { border-color: #a1c4fd; }
+        
+        button {
+            padding: 12px 25px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600;
+            font-family: inherit; cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex; align-items: center; gap: 8px; justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        button:active { transform: translateY(1px); }
+
+        /* 各種按鈕的漸層顏色 */
+        .primary-btn { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+        }
+        .btn-listen { 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); 
+            color: white; flex: 1; 
+        }
+        .btn-record { 
+            background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); 
+            color: white; flex: 1; 
+        }
+        .next-btn { 
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); 
+            color: white; margin-top: 15px; width: 100%; display: none; 
+        }
+        .btn-disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        /* 毛玻璃卡片設計 (Glassmorphism) */
+        .card {
+            background: rgba(255, 255, 255, 0.75); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 35px 30px; 
+            border-radius: 24px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5); 
+            display: none;
+        }
+        
+        .progress-badge {
+            background: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%); 
+            color: white; padding: 6px 16px; border-radius: 20px;
+            font-size: 14px; font-weight: 600; display: inline-block; margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(213, 126, 235, 0.3);
+        }
+        
+        .target-text {
+            font-size: 1.8em; font-weight: 600; color: #2c3e50; margin-bottom: 30px; 
+            line-height: 1.4; text-align: center; text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+        
+        .action-btns { display: flex; gap: 15px; justify-content: center; }
+
+        /* 結果與正確率區塊 */
+        .result-box {
+            margin-top: 25px; padding: 25px; border-radius: 16px; 
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+            display: none;
+        }
+        .accuracy-score { font-size: 28px; font-weight: 800; text-align: center; margin-bottom: 15px; }
+        .score-high { background: linear-gradient(135deg, #0ba360 0%, #3cba92 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .score-mid { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .score-low { background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .feedback-text { font-size: 18px; color: #34495e; text-align: center; line-height: 1.8; font-weight: 500;}
+        .correct { color: #0ba360; font-weight: 700; border-bottom: 2px solid #0ba360; }
+        .incorrect { color: #ff0844; text-decoration: line-through; opacity: 0.8; }
+        
+        .system-heard { color: #7f8c8d; font-size: 14px; text-align: center; margin-top: 15px; background: #f1f2f6; padding: 10px; border-radius: 8px;}
+        
+        .status-recording { 
+            color: #e15f41; font-style: italic; text-align: center; 
+            margin-top: 20px; font-weight: 600; font-size: 16px;
+            animation: pulse 1.5s infinite; 
+        }
+
+        /* 結算畫面 */
+        .summary-card { text-align: center; }
+        .summary-card h2 { color: #2c3e50; font-size: 2.2em; margin-bottom: 10px; }
+        .summary-score { font-size: 5em; font-weight: 800; margin: 20px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);}
+
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>🗣️ AI 英文口說教練</h1>
+            <p>闖關模式：色彩繽紛版，挑戰你的發音正確率！</p>
+        </div>
+
+        <div class="controls-top" id="controlsContainer">
+            <select id="themeSelect">
+                <option value="Greeting and Introduction">👋 問候與自我介紹</option>
+                <option value="Ordering Food at a Restaurant">🍽️ 餐廳點餐</option>
+                <option value="Traveling and Directions">✈️ 旅遊與問路</option>
+                <option value="Shopping and Bargaining">🛍️ 購物與殺價</option>
+                <option value="Business Meeting">💼 商務會議</option>
+                <option value="Job Interview">👔 求職面試</option>
+                <option value="Expressing Opinions">💡 表達意見</option>
+                <option value="At the Airport">🛫 在機場</option>
+                <option value="Seeing a Doctor">🏥 看醫生</option>
+                <option value="Hobbies and Interests">🎨 休閒與嗜好</option>
+            </select>
+            <button class="primary-btn" onclick="startPractice()">🚀 開始挑戰</button>
+        </div>
+
+        <div class="card" id="questionCard">
+            <div style="text-align: center;">
+                <div class="progress-badge" id="progressBadge">⭐ 第 1 / 5 題</div>
+            </div>
+            <div class="target-text" id="targetSentence">Loading...</div>
+            
+            <div class="action-btns">
+                <button class="btn-listen" onclick="playAudio()">🔊 聆聽示範</button>
+                <button class="btn-record" id="recordBtn" onclick="startSpeaking()">🎤 點擊錄音</button>
+            </div>
+            
+            <div id="recordingStatus"></div>
+
+            <div class="result-box" id="resultBox">
+                <div class="accuracy-score" id="accuracyScore">正確率：0%</div>
+                <div class="feedback-text" id="feedbackText"></div>
+                <div class="system-heard" id="systemHeard"></div>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">繼續下一題 ➡️</button>
+            </div>
+        </div>
+
+        <div class="card summary-card" id="summaryCard">
+            <h2>🎉 挑戰完成！</h2>
+            <p>您這次練習的總體發音正確率為：</p>
+            <div class="summary-score" id="finalScore">100%</div>
+            <button class="primary-btn" onclick="resetGame()" style="width: 100%; margin-top: 20px;">🔄 再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        const questionBank = {
+            "Greeting and Introduction": ["Hello.", "Good morning.", "How are you today?", "I am glad to see you.", "My name is David and I am a student.", "It is very nice to meet you for the first time.", "I am looking forward to working with you on this project.", "Please let me know if you need any help with your tasks.", "I have been working in this industry for more than five years.", "It is a great honor to have the opportunity to introduce myself to you today."],
+            "Ordering Food at a Restaurant": ["Menu, please.", "Water, please.", "I am ready to order.", "I would like a salad.", "Can I have the steak with a side salad?", "Could we get some more napkins and extra plates?", "Does this dish contain any peanuts or dairy products?", "We are ready to order whenever you have a moment.", "Could you please pack the rest of this food in a to-go box?", "We would like to split the bill evenly between the three of us."],
+            "Traveling and Directions": ["Excuse me.", "Turn left here.", "Where is the station?", "Is it far from here?", "Is there a restroom near here?", "Could you show me the way to the museum?", "I think I am lost, could you show me on the map?", "What is the fastest way to get to the airport from this hotel?", "Are there any famous local attractions you would recommend visiting?", "Do I need to transfer to another train to reach the city center?"],
+            "Shopping and Bargaining": ["How much?", "It is too expensive.", "I will take it.", "Do you have a smaller size?", "Do you have this in a different color?", "Can you give me a little bit of a discount?", "Could you give me a better discount if I buy two?", "I really like it, but it is a bit out of my price range.", "Is there any warranty or return policy for this electronic device?", "If you can lower the price by ten percent, I will buy it right now."],
+            "Business Meeting": ["Let's begin.", "Do you agree?", "Let's move to the next item.", "I think we need a new plan.", "Let me summarize the main points of our discussion.", "Could you please clarify what you mean by that statement?", "We need to reach a consensus before the end of this meeting.", "Let us review the action items we agreed upon during the last session.", "I propose that we postpone the final decision until we gather more data.", "The primary objective of this meeting is to finalize the budget for the upcoming quarter."],
+            "Job Interview": ["I am ready.", "Here is my resume.", "I am a fast learner.", "I work well with others.", "I have three years of experience in marketing.", "Why do you think you are the best fit for this role?", "One of my greatest strengths is problem-solving under pressure.", "What does a typical day look like for someone in this position?", "I am very interested in the opportunities for professional growth at your company.", "Can you tell me more about the company culture and the team I would be working with?"],
+            "Expressing Opinions": ["I agree.", "I don't think so.", "That is a good point.", "I am not sure about that.", "In my opinion, this is a great idea.", "I see your point, but I have a different perspective.", "From my point of view, we need more data before making a final decision.", "I strongly believe that investing in education will benefit our society.", "While I understand your concerns, I still think we should take the risk.", "It seems to me that we are focusing too much on minor details rather than the big picture."],
+            "At the Airport": ["Here is my passport.", "I have one bag.", "Where is gate five?", "What time is boarding?", "Is the flight delayed or on time?", "I would like an aisle seat, please.", "Do I need to take my laptop out of the bag for security?", "Could you tell me where I can claim my baggage after the flight?", "Can you point me in the direction of the nearest currency exchange counter?", "I missed my connecting flight and need to know what my options are for rebooking."],
+            "Seeing a Doctor": ["I feel sick.", "My head hurts.", "I have a cough.", "My stomach hurts a lot.", "I have had a terrible fever since last night.", "Can you give me something for the pain?", "Do I need to take this medicine after every meal?", "I feel dizzy and nauseous every time I try to stand up.", "If my symptoms do not improve in three days, should I come back?", "Are there any side effects I should be aware of before taking these pills?"],
+            "Hobbies and Interests": ["I like reading.", "I play tennis.", "Music makes me happy.", "I enjoy cooking on weekends.", "What do you usually do in your free time?", "My favorite hobby is taking pictures of nature.", "I have been playing the piano since I was a little kid.", "Watching movies is a great way for me to relax after work.", "I am really passionate about learning new languages and exploring different cultures.", "Whenever I have a long holiday, I always try to travel to a country I haven't visited before."]
+        };
+
+        let currentSentences = [];
+        let currentIndex = 0;
+        let totalWordsCount = 0;
+        let totalCorrectWordsCount = 0;
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        function startPractice() {
+            if (!SpeechRecognition) {
+                alert("您的瀏覽器不支援語音辨識，請使用 Google Chrome 電腦版。");
+                return;
+            }
+
+            const theme = document.getElementById('themeSelect').value;
+            const allSentences = questionBank[theme];
+
+            let shuffled = [...allSentences].sort(() => 0.5 - Math.random());
+            currentSentences = shuffled.slice(0, 5).sort((a, b) => a.length - b.length);
+            
+            currentIndex = 0;
+            totalWordsCount = 0;
+            totalCorrectWordsCount = 0;
+
+            document.getElementById('summaryCard').style.display = 'none';
+            document.getElementById('questionCard').style.display = 'block';
+            
+            loadCurrentQuestion();
+        }
+
+        function loadCurrentQuestion() {
+            document.getElementById('progressBadge').innerText = `⭐ 第 ${currentIndex + 1} / 5 題 (Level ${currentIndex + 1})`;
+            document.getElementById('targetSentence').innerText = currentSentences[currentIndex];
+            
+            document.getElementById('resultBox').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('recordingStatus').innerHTML = "";
+            
+            const recordBtn = document.getElementById('recordBtn');
+            recordBtn.disabled = false;
+            recordBtn.classList.remove('btn-disabled');
+        }
+
+        function playAudio() {
+            const text = currentSentences[currentIndex];
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function startSpeaking() {
+            const statusDiv = document.getElementById('recordingStatus');
+            const recordBtn = document.getElementById('recordBtn');
+            
+            statusDiv.innerHTML = "<div class='status-recording'>🎙️ 正在聆聽您的發音，請說話...</div>";
+            recordBtn.disabled = true;
+            recordBtn.classList.add('btn-disabled');
+            
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onspeechend = function() { recognition.stop(); }
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                evaluatePronunciation(currentSentences[currentIndex], transcript);
+            }
+
+            recognition.onerror = function(event) {
+                statusDiv.innerHTML = `<div style="color:#ff0844; text-align:center; margin-top:15px; font-weight:600;">⚠️ 辨識中斷，請再試一次。</div>`;
+                recordBtn.disabled = false;
+                recordBtn.classList.remove('btn-disabled');
+            }
+
+            recognition.start();
+        }
+
+        function evaluatePronunciation(original, spoken) {
+            document.getElementById('recordingStatus').innerHTML = "";
+            
+            const cleanString = (str) => str.toLowerCase().replace(/[^\w\s]|_/g, "").replace(/\s+/g, " ").trim();
+            const origWords = cleanString(original).split(" ");
+            const spokenWords = cleanString(spoken).split(" ");
+
+            let correctCount = 0;
+            let feedbackHtml = "";
+
+            origWords.forEach((word) => {
+                if (spokenWords.includes(word)) {
+                    feedbackHtml += `<span class="correct">${word}</span> `;
+                    correctCount++;
+                } else {
+                    feedbackHtml += `<span class="incorrect">${word}</span> `;
+                }
+            });
+
+            let accuracy = Math.round((correctCount / origWords.length) * 100);
+            
+            totalWordsCount += origWords.length;
+            totalCorrectWordsCount += correctCount;
+
+            let scoreClass = 'score-high';
+            if (accuracy < 60) scoreClass = 'score-low';
+            else if (accuracy < 80) scoreClass = 'score-mid';
+
+            const scoreElem = document.getElementById('accuracyScore');
+            scoreElem.className = `accuracy-score ${scoreClass}`;
+            scoreElem.innerText = `🎯 正確率：${accuracy}%`;
+            
+            document.getElementById('feedbackText').innerHTML = feedbackHtml;
+            document.getElementById('systemHeard').innerText = `系統聽到的內容: "${spoken}"`;
+            
+            document.getElementById('resultBox').style.display = 'block';
+            
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.style.display = 'block';
+            if (currentIndex === 4) {
+                nextBtn.innerText = "查看總結算 🏆";
+                nextBtn.style.background = "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)";
+            } else {
+                nextBtn.innerText = "繼續下一題 ➡️";
+                nextBtn.style.background = "linear-gradient(135deg, #f6d365 0%, #fda085 100%)";
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < 5) {
+                loadCurrentQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            document.getElementById('questionCard').style.display = 'none';
+            document.getElementById('summaryCard').style.display = 'block';
+            
+            let finalAccuracy = Math.round((totalCorrectWordsCount / totalWordsCount) * 100);
+            const finalScoreElem = document.getElementById('finalScore');
+            finalScoreElem.innerText = `${finalAccuracy}%`;
+            
+            if (finalAccuracy >= 80) {
+                finalScoreElem.style.background = "linear-gradient(135deg, #0ba360 0%, #3cba92 100%)";
+            } else if (finalAccuracy >= 60) {
+                finalScoreElem.style.background = "linear-gradient(135deg, #f6d365 0%, #fda085 100%)";
+            } else {
+                finalScoreElem.style.background = "linear-gradient(135deg, #ff0844 0%, #ffb199 100%)";
+            }
+            finalScoreElem.style.webkitBackgroundClip = "text";
+            finalScoreElem.style.webkitTextFillColor = "transparent";
+        }
+
+        function resetGame() {
+            document.getElementById('summaryCard').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
